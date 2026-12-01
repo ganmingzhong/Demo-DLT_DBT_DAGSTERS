@@ -1,0 +1,38 @@
+# ==============================================================================
+# File: ingestion/configs/retail_files.yml
+# Purpose: Declarative Excel/CSV source mapping for the Retail domain.
+# Layer:   Bronze Ingestion (dlt -> PostgreSQL `brz` schema)
+# How to Extend:
+#   - Add a new entry under `tables:` with `name`, `file`, and `sheet_name`
+#     (matching the Excel tab name), then click "Reload Definitions" in Dagster.
+# ==============================================================================
+
+domain: retail
+
+tables:
+  # --- Product Categories (from More Data.xlsx -> Categories tab) ---
+  - name: bronze_categories
+    file: More Data.xlsx
+    sheet_name: Categories
+    write_disposition: replace
+    description: Raw product category master from More Data.xlsx (Categories tab).
+
+  # --- Product Catalog (from More Data.xlsx -> Products tab) ---
+  - name: bronze_products
+    file: More Data.xlsx
+    sheet_name: Products
+    write_disposition: replace
+    description: Raw product catalog from More Data.xlsx (Products tab).
+
+  # --- Retail Orders (from Sales Data.xlsx -> Sales Data tab) ---
+  - name: bronze_orders
+    file: Sales Data.xlsx
+    sheet_name: Sales Data
+    write_disposition: replace
+    description: Raw order lines (including dirty '-' placeholders) from Sales Data.xlsx (Orders tab).
+
+  - name: bronze_suppliers
+    file: More Data.xlsx
+    sheet_name: Suppliers
+    write_disposition: replace
+    description: Raw supplier master from More Data.xlsx (Suppliers tab).

@@ -1,0 +1,19 @@
+# ==============================================================================
+# File: .gitignore
+# Purpose: Keeps secrets, Python caches, dbt artifacts, and local state out of Git.
+# ==============================================================================
+
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.dlt/
+transformation/target/
+transformation/dbt_packages/
+transformation/logs/
+.dagster/
+logs/
+*.log
+.DS_Store
+Thumbs.db

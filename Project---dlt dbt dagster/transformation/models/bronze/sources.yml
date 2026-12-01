@@ -1,0 +1,58 @@
+# ==============================================================================
+# File: transformation/models/bronze/sources.yml
+# Purpose: Declares raw Bronze tables loaded by dlt into the `brz` schema so
+#          dbt and Dagster can track full end-to-end lineage (`brz -> silver -> gold`).
+# Layer:   Bronze Sources (`brz` schema)
+# ==============================================================================
+
+version: 2
+
+sources:
+  - name: bronze
+    schema: "{{ env_var('BRONZE_SCHEMA', 'bronze') }}"
+    description: Raw tables ingested by dlt from Excel files in /data/incoming.
+    tables:
+      - name: bronze_categories
+        description: Raw Categories tab from More Data.xlsx.
+        columns:
+          - name: cat_id
+            tests:
+              - assert_matches_regex:
+                  pattern: '^[0-9]+$'  # Accepts whole numbers only (e.g., 1, 8); flags '-', 'abc'
+                  config:
+                    severity: warn
+
+      - name: bronze_products
+        description: Raw Products tab from More Data.xlsx.
+        columns:
+          - name: product_id
+            tests:
+              - assert_matches_regex:
+                  pattern: '^[0-9]+$'  # Accepts whole numbers only (e.g., 1, 77); flags '-', 'abc'
+                  config:
+                    severity: warn
+
+      - name: bronze_orders
+        description: Raw Orders tab from Sales Data.xlsx (may contain '-' placeholders).
+        columns:
+          - name: order_id
+            tests:
+              - assert_matches_regex:
+                  pattern: '^[0-9]+$'  # Accepts whole numbers only (e.g., 10545); flags '-', 'N/A'
+                  config:
+                    severity: warn
+          - name: order_date
+            tests:
+              - assert_matches_regex:
+                  pattern: '^([0-9]{1,2}/[0-9]{1,2}/[0-9]{4}|[0-9]{4}-[0-9]{2}-[0-9]{2}.*)$'  # Accepts D/M/YYYY (e.g., 19/6/2015) or ISO dates/timestamps (e.g., 2015-06-19 00:00:00+00); flags '-', '1461'
+                  config:
+                    severity: warn
+          - name: longitude_latitude
+            tests:
+              - assert_matches_regex:
+                  pattern: '^\[-?[0-9]+(\.[0-9]+)?, ?-?[0-9]+(\.[0-9]+)?\]$'  # Accepts [lon,lat] coordinates (e.g., [-116.338211,43.577105]); flags '-', 'hu', or malformed coords
+                  config:
+                    severity: warn
+
+      - name: bronze_suppliers
+        description: Raw Suppliers tab from More Data.xlsx.
